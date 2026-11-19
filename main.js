@@ -1,4 +1,4 @@
-const { app, BrowserWindow, BrowserView, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, BrowserView, ipcMain, shell } = require('electron');
 const path = require('path');
 
 const SLOTS = [
@@ -16,14 +16,83 @@ function iconForPlatform() {
   return path.join(__dirname, 'assets', 'icon.png');
 }
 
+const AUTH_HOSTS = [
+  'accounts.google.com',
+  'google.com',
+  'googleusercontent.com',
+  'login.microsoftonline.com',
+  'microsoftonline.com',
+  'login.live.com',
+  'outlook.live.com',
+  'office.com',
+  'facebook.com',
+  'dropbox.com',
+  'github.com',
+];
+
+function isAuthPopupUrl(url) {
+  try {
+    const target = new URL(url);
+    const host = target.hostname.toLowerCase();
+    const pathAndQuery = (target.pathname + target.search).toLowerCase();
+    if (host === 'muse.ai' || host.endsWith('.muse.ai')) return true;
+    if (AUTH_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) return true;
+    return /(oauth|openid|auth|login|signin|sign-in|connect|consent|authorize)/.test(pathAndQuery);
+  } catch {
+    return false;
+  }
+}
+
+function openAuthPopup(url, partition, slotLabel) {
+  const popup = new BrowserWindow({
+    width: 640,
+    height: 760,
+    parent: mainWindow,
+    modal: false,
+    show: true,
+    title: `Connect — ${slotLabel}`,
+    autoHideMenuBar: true,
+    webPreferences: {
+      partition,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  attachWindowOpenHandler(popup.webContents, partition, slotLabel);
+  popup.loadURL(url);
+  return popup;
+}
+
+function attachWindowOpenHandler(webContents, partition, slotLabel) {
+  webContents.setWindowOpenHandler(({ url }) => {
+    if (isAuthPopupUrl(url)) {
+      openAuthPopup(url, partition, slotLabel);
+    } else {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+}
+
 function layoutViews() {
   if (!mainWindow) return;
   const [width, height] = mainWindow.getContentSize();
   const barHeight = 40;
-  for (let i = 0; i < views.length; i++) {
-    views[i].setBounds({ x: 0, y: 0, width, height: Math.max(1, height - barHeight) });
-    views[i].setVisible(i === currentIndex);
+  const activeView = views[currentIndex];
+  if (!activeView) return;
+
+  // BrowserView has no setVisible() API. Removing inactive views from the
+  // window leaves their WebContents, cookies, JS, and scroll state alive;
+  // adding only the selected view makes the bottom renderer switcher
+  // clickable and keeps the three persistent sessions isolated.
+  for (const view of views) {
+    if (view !== activeView) mainWindow.removeBrowserView(view);
   }
+  if (!mainWindow.getBrowserViews().includes(activeView)) {
+    mainWindow.addBrowserView(activeView);
+  }
+  activeView.setBounds({ x: 0, y: 0, width, height: Math.max(1, height - barHeight) });
 }
 
 function selectSlot(index) {
@@ -49,7 +118,7 @@ function createWindow() {
   views = SLOTS.map((slot) => {
     const view = new BrowserView({ webPreferences: { partition: `persist:${slot.id}`, contextIsolation: true, sandbox: true } });
     mainWindow.addBrowserView(view);
-    view.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+    attachWindowOpenHandler(view.webContents, `persist:${slot.id}`, slot.label);
     view.webContents.on('did-finish-load', () => mainWindow?.webContents.send('slot-load-state', { id: slot.id, loading: false }));
     view.webContents.on('did-start-loading', () => mainWindow?.webContents.send('slot-load-state', { id: slot.id, loading: true }));
     view.webContents.loadURL(slot.url);

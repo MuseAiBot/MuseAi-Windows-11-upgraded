@@ -1,6 +1,6 @@
 {
   "name": "desktop-buddy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Desktop Buddy \u2014 three isolated Muse sessions in one desktop window.",
   "main": "main.js",
   "author": "Git-FED",
