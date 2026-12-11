@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "electron": "28.3.3",
-    "electron-builder": "24.13.3"
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "com.fedos.desktopbuddy",
