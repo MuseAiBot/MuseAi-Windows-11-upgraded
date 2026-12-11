@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use MuseAi-Windows-11-upgraded, please cite it as below."
+type: software
+title: MuseAi-Windows-11-upgraded
+version: 0.1.0
+date-released: 2026-12-10
+abstract: "Desktop Buddy for Windows 11 — the upgraded Muse AI desktop build. See README-DESKTOP.md for the desktop build."
+authors:
+  - name: MuseAiBot
+    affiliation: Muse AI
+repository-code: "https://github.com/MuseAiBot/MuseAi-Windows-11-upgraded"
+url: "https://museaibot.github.io/MuseAi-Windows-11-upgraded/"
+license: MIT
+keywords:
+  - museai
+  - museaibot
