@@ -1,5 +1,5 @@
 <div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:7c5cfc,100:f472b6&height=180&section=header&text=MuseAi-Windows-11-upgraded&fontSize=42&fontColor=ffffff&animation=fadeIn" alt="MuseAi-Windows-11-upgraded banner" />
+
 # MuseAi-Windows-11-upgraded
 ![Desktop Buddy hero banner](assets/hero.svg)
 
