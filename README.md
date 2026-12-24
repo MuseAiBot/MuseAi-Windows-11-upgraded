@@ -1,7 +1,7 @@
 <div align="center">
 
 # MuseAi-Windows-11-upgraded
-![Desktop Buddy hero banner](assets/hero.svg)
+
 
 > Desktop Buddy for Windows 11 — the upgraded Muse AI desktop build. See README-DESKTOP.md for the desktop build.
 ![Muse AI](https://img.shields.io/badge/Muse%20AI-7c5cfc?style=for-the-badge)
